@@ -1,0 +1,42 @@
+{
+  "identifier": "EarlyRecovery",
+  "name": "Early Recovery",
+  "version": "0.1.14",
+  "author": "belpyro",
+  "license": "MIT",
+  "ksp_version": "1.12.5",
+  "abstract": "Early recovery of previously proven vessel designs after successful normal recoveries.",
+  "description": "Early recovery of previously proven vessel designs after successful normal recoveries. Tested with KSP 1.12.5.",
+  "tags": [
+    "plugin",
+    "career"
+  ],
+  "plugins": [
+    "EarlyRecovery.dll"
+  ],
+  "resources": [
+    "Identity.cfg",
+    "Localization/en-us.cfg",
+    "Localization/ru.cfg",
+    "EarlyRecovery.version"
+  ],
+  "documents": [
+    "README.md",
+    "LICENSE",
+    "ARCHITECTURE.md"
+  ],
+  "depends": [
+    {
+      "name": "ModuleManager"
+    },
+    {
+      "name": "Harmony2",
+      "min_version": "2.2.1.0"
+    }
+  ],
+  "suggests": [
+    {
+      "name": "RP-1"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "name": "Early Recovery",
+  "author": "belpyro",
+  "abstract": "Early recovery of previously proven vessel designs after successful normal recoveries.",
+  "description": "Early recovery of previously proven vessel designs after successful normal recoveries. Tested with KSP 1.12.5.",
+  "identifier": "EarlyRecovery",
+  "license": "MIT",
+  "tags": [
+    "plugin",
+    "career"
+  ],
+  "ksp_version": "1.12.5",
+  "spec_version": "v1.26",
+  "ksp_version_strict": true,
+  "release_status": "stable",
+  "resources": {
+    "homepage": "https://github.com/belpyro/EarlyRecovery",
+    "repository": "https://github.com/belpyro/EarlyRecovery",
+    "bugtracker": "https://github.com/belpyro/EarlyRecovery/issues"
+  },
+  "install": [
+    {
+      "file": "GameData/EarlyRecovery",
+      "install_to": "GameData"
+    }
+  ],
+  "depends": [
+    {
+      "name": "ModuleManager"
+    },
+    {
+      "name": "Harmony2",
+      "min_version": "2.2.1.0"
+    }
+  ],
+  "suggests": [
+    {
+      "name": "RP-1"
+    }
+  ],
+  "$kref": "#/ckan/github/belpyro/EarlyRecovery/asset_match/^EarlyRecovery-[0-9]+\\.[0-9]+\\.[0-9]+\\.zip$",
+  "$vref": "#/ckan/ksp-avc",
+  "x_netkan_github": {
+    "prereleases": false
+  }
+}
