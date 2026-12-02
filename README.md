@@ -1,135 +1,149 @@
 # Early Recovery — 0.1.14
 
-Мод для KSP 1.12.5 / RP-1, ускоряющий повторные полёты уже испытанной конструкции.
-После X успешных **штатных возвратов** этой стартовой конфигурации можно завершать
-следующие полёты досрочно. По умолчанию X=3.
+A KSP 1.12.5 / RP-1 mod that speeds up repeat flights of an already tested design.
+After X successful **normal recoveries** of a launch configuration, subsequent
+flights can be ended early. X defaults to 3.
 
-## Что считается успешным испытанием
+## What counts as a successful test
 
-Зачёт выдаётся только при завершении штатного возврата KSP (`onVesselRecovered`).
-Аппарат должен действительно летать; возврат со стартового стола без полёта не считается.
-Ожидание пяти секунд после касания, минимальная высота и минимальная длительность
-полёта не требуются. Само касание земли, сохранение игры или запрос возврата зачёта не дают.
+Credit is awarded only when stock KSP recovery completes (`onVesselRecovered`).
+The vessel must actually have flown; recovering it from the launch pad without
+flying does not count. There is no requirement to wait five seconds after
+touchdown, reach a minimum altitude or fly for a minimum duration. Touchdown,
+saving the game or requesting recovery does not itself award credit.
 
-Нефатальные потери при посадке допустимы. Если игра позволяет штатно вернуть аппарат,
-потеря двигателя, бака или других деталей не отменяет успешный возврат. Даже наличие
-критических деталей не является дополнительным условием зачёта уже состоявшегося
-штатного возврата: ограничения критических деталей относятся к **досрочной операции**.
+Nonfatal landing damage is allowed. If KSP permits normal recovery, losing an
+engine, tank or other parts does not invalidate it. Even the presence of critical
+parts is not an additional condition for crediting a completed normal recovery:
+critical-part restrictions apply to the **early recovery operation**.
 
-История относится к исходной аппаратной конфигурации на старте. Название корабля не служит
-ключом: переименование той же конструкции сохраняет её историю, а присвоение другому
-кораблю имени испытанной ракеты не переносит допуск. Отделённые ступени и обломки одного
-пуска могут дать суммарно не больше одного зачёта.
+History belongs to the original hardware configuration at launch. Vessel names
+are not used as keys: renaming the same design preserves its history, while
+giving a different vessel the name of a tested rocket does not transfer its
+qualification. Detached stages and debris from one launch can earn at most one
+credit in total.
 
-RP-1 Simulation, полёты с отладкой и досрочные возвраты не пополняют историю.
+RP-1 simulations, flights with debug mode enabled and early recoveries do not
+add to the history.
 
-Варианты конфигурации RealFuels внутри одной модели двигателя не разделяют допуск.
-Замена самой детали двигателя остаётся изменением конструкции. Данные TestFlight
-(опыт, наработка и время начала миссии) не входят в аппаратный отпечаток.
-В окне отдельно показываются зачёты текущей конфигурации и общее число сохранённых
-возвратов: ноль у новой конструкции не означает потерю истории карьеры.
+RealFuels configuration variants within the same engine model share qualification.
+Replacing the engine part itself still changes the design. TestFlight data
+(experience, accumulated operating time and mission start time) is excluded from
+the hardware fingerprint. The window shows both credits for the current
+configuration and the total number of saved recoveries: zero for a new design
+does not mean the career's history was lost.
 
-Топливо и прочие ресурсы не участвуют в идентичности: количество, начальная заправка,
-вид ресурса и выделенная ему ёмкость могут меняться в обе стороны. Можно полностью убрать
-SoundingPayload или оставить бак пустым. Геометрические размеры, общий объём, материал/тип
-бака, коэффициент использования объёма и теплоизоляция продолжают проверяться.
-Это относится и к отпечатку конструкции, и к сравнению настроек в полёте.
+Fuel and other resources are excluded from identity: quantities, initial fill,
+resource types and allocated capacities may increase or decrease. SoundingPayload
+may be removed entirely and tanks may be empty. Geometric dimensions, total
+volume, tank material/type, volume utilization and insulation are still checked.
+This applies to both the design fingerprint and in-flight configuration checks.
 
-## Установка
+## Installation
 
-Готовый пакет: `dist/EarlyRecovery-0.1.14.zip`. Скопировать `GameData/EarlyRecovery`
-в `/path/to/KSP/GameData` при закрытой игре. Нужны ModuleManager и HarmonyKSP
-из установленного комплекта RP-1. Сборка из исходников:
+Package: `dist/EarlyRecovery-0.1.14.zip`. With KSP closed, copy
+`GameData/EarlyRecovery` into `/path/to/KSP/GameData`. ModuleManager and HarmonyKSP
+from the installed RP-1 setup are required. To build from source:
 
 ```sh
 python3 build.py --ksp-root /path/to/KSP
 ```
 
-После обновления до 0.1.14 нужен **новый пуск**: используется снимок ConfigurationVersion=9.
-Старые снимки и старые ключи состава автоматически не переинтерпретируются. Сохранённая
-история не удаляется; её старые записи не подтверждают новый формат автоматически.
+A **new launch** is required after updating to 0.1.14: this version uses
+ConfigurationVersion=9 snapshots. Older snapshots and composition keys are not
+reinterpreted automatically. Saved history is not deleted, but old records do
+not automatically qualify the new format.
 
-## Использование и настройки
+## Usage and settings
 
-1. В VAB/SPH проверить флаг «Критична для возврата». По умолчанию он включается
-   у авионики и парашютов. Другие нужные детали можно отметить вручную. Старые отметки
-   сохраняются. Столы и зажимы с LaunchClamp автоматически исключаются.
-2. Выполнить X настоящих полётов и завершить их обычным возвратом KSP. Можно возвращать
-   и незагруженный аппарат через станцию слежения: идентификатор пуска хранится в частях.
-   После подтверждения показывается сообщение о зачёте, история сохраняется штатной игрой.
-3. На следующем пуске той же конструкции открыть окно Early Recovery кнопкой с парашютом
-   в панели приложений и выбрать досрочный возврат.
+1. In the VAB/SPH, check **Required for recovery**. It is enabled by default for
+   avionics and parachutes. Mark other necessary parts manually. Existing marks
+   are retained. Pads and clamps with LaunchClamp are excluded automatically.
+2. Fly X real flights and complete normal KSP recovery. Unloaded vessels can also
+   be recovered through the Tracking Station: the launch identifier is persisted
+   in their parts. A confirmation message appears when credit is awarded; the
+   history is saved through the normal game save process.
+3. On the next launch of the same design, open Early Recovery using the parachute
+   button on the application launcher and select early recovery.
 
-Настройки находятся в Esc → Настройки → Сложность → Early Recovery:
+Settings are under Esc → Settings → Difficulty → Early Recovery:
 
-- **Успешных штатных возвратов для допуска** — от 1 до 20, по умолчанию 3.
-- **Участок полёта: Любое / Спуск / Подъём.** По умолчанию «Любое»: ждать спуска,
-  раскрытия парашютов или определённой высоты не нужно.
-- **Высота на спуске, не выше** — метры AGL, действует только для режима «Спуск».
-- **Требовать наличие критических деталей** — включено по умолчанию. Потеря критического
-  слота или срезанный в воздухе критический парашют блокируют досрочную операцию.
-- **Проверять изменения конфигурации всех деталей** — выключено по умолчанию.
-  В обычном режиме сравниваются авионика, парашюты и отмеченные в VAB детали.
-  При включении сравниваются настройки всех уцелевших деталей; включать до пуска.
-  Количество и распределение ресурсов игнорируются при любом режиме.
-  Потеря неотмеченного двигателя не создаёт другой ключ испытанной конфигурации.
-  Переключение режима проверки само по себе не сбрасывает историю успешных возвратов.
-- **Отладка** обходит число возвратов, конфигурацию, критические детали, участок и высоту.
-  Нужен реальный загруженный аппарат; RP-1 Simulation по-прежнему исключена.
+- **Successful normal recoveries required**: 1–20, default 3.
+- **Recovery flight phase: Any / Descent / Ascent.** The default is Any: there is
+  no need to wait for descent, parachute deployment or a particular altitude.
+- **Descent recovery ceiling, metres above surface**: metres AGL, applied only
+  in Descent mode.
+- **Require critical parts to be present**: enabled by default. A missing critical
+  slot or a critical parachute cut in flight blocks early recovery.
+- **Check configuration changes in all parts**: disabled by default. Normally,
+  avionics, parachutes and parts marked in the VAB are compared. When enabled,
+  settings of all surviving parts are compared; enable it before launch.
+  Resource quantities and allocations are ignored in either mode. Losing an
+  unmarked engine does not create a different tested-configuration key.
+  Changing the comparison mode alone does not reset successful recovery history.
+- **Debug** bypasses the recovery count, configuration, critical parts, flight
+  phase and altitude requirements. A real loaded vessel is still required;
+  RP-1 simulations remain excluded.
 
-Новые параметры авионики проверяются независимо от видимости её меню. Текущая
-гибернация, энергопотребление kOS и рабочее состояние AG Timer не являются изменениями
-конструкции. Тип авионики, техуровень, управляемая масса и прочие реальные настройки
-продолжают сравниваться для досрочного возврата.
+New avionics parameters are checked independently of whether their menu is
+visible. Current hibernation, kOS power consumption and AG Timer operating state
+are not design changes. Avionics type, technology level, controllable mass and
+other actual configuration settings are still compared for early recovery.
 
-## Сохранения, откаты и RP-1
+## Saves, rollback and RP-1
 
-История и ожидающие штатные возвраты хранятся в SCENARIO текущего сохранения; метки
-пуска — в persistent-модулях частей. Quickload/revert восстанавливают соответствующее
-состояние. Другие карьеры независимы. Внешней базы или импорта из старых журналов нет.
+History and pending normal recoveries are stored in the current save's SCENARIO;
+launch markers are persisted in part modules. Quickload/revert restores the
+corresponding state. Other careers are independent. There is no external database
+or import from old logs.
 
-Перед досрочным возвратом создаётся `EarlyRecovery-backup.sfs`. Его загрузка восстанавливает
-игру непосредственно перед этой операцией. После завершения возврата штатный Revert Flight
-в KSC недоступен; для отката всего пуска нужен снимок до старта.
+Before early recovery, `EarlyRecovery-backup.sfs` is created. Loading it restores
+the game immediately before that operation. After recovery completes, stock
+Revert Flight is unavailable at the KSC; reverting the entire launch requires a
+snapshot from before launch.
 
-Досрочный возврат использует стандартную обработку экипажа, науки и стоимости.
-RP-1 адаптер завершает только общий ReturnHome для выбранного корабля. Посадки на
-конкретном аэродроме этим не заменяются. Возврат на склад KCT не реализован.
-Положение и календарное время не прогнозируются и не перемещаются к будущей посадке.
+Early recovery uses standard crew, science and value processing. The RP-1 adapter
+completes only the general ReturnHome requirement for the selected vessel. It
+does not replace landings at a specific airfield. Recovery into the KCT warehouse
+is not implemented. Position and calendar time are neither predicted nor advanced
+to a future landing.
 
-## Локальная проверка
+## Local validation
 
-Сборщик запускает тесты отпечатка и допуска, проверку ссылок API на установленных
-KSP/RP-1/RealChute, штатную сериализацию ProtoScenarioModule/ProtoPartModuleSnapshot,
-чтение 100 реальных .craft и контроль английского языка исходников/локализаций.
-Проверяются повторные пуски с другими данными TestFlight, варианты одной модели двигателя,
-пустые/заправленные баки, удаление SoundingPayload, изменение размеров и материала,
-потеря двигателя, сохранение допуска для следующей целой ракеты,
-переименование, другая конструкция с тем же именем, повторный возврат, симуляции,
-отладка, сохранение и откаты. Запуск в самой игре после установки остаётся отдельной проверкой.
+The build script runs fingerprint and qualification tests, checks API references
+against installed KSP/RP-1/RealChute, tests stock
+ProtoScenarioModule/ProtoPartModuleSnapshot serialization, reads 100 real .craft
+files and checks source language/localization conventions.
 
-Идентификаторы, комментарии и служебные сообщения исходников — английские.
-Русский интерфейс хранится только в `Localization/ru.cfg`.
+Coverage includes repeat launches with different TestFlight data, variants of one
+engine model, empty/full tanks, removing SoundingPayload, dimension and material
+changes, engine loss, retaining qualification for the next intact rocket,
+renaming, different designs with the same name, duplicate recovery, simulations,
+debug mode, saving and rollback. Running the installed mod inside the game remains
+a separate check.
 
-## Пакет релиза и метаданные CKAN
+Source identifiers, comments and diagnostics are English. Russian UI text is
+stored only in `Localization/ru.cfg`.
 
-`release.json` задаёт версию 0.1.14, совместимость с KSP 1.12.5, зависимости
-и точный список файлов пакета. После успешной сборки автоматически запускается
-`scripts/package.py`. Результат:
+## Release packages and CKAN metadata
+
+`release.json` defines version 0.1.14, KSP 1.12.5 compatibility, dependencies
+and the exact list of packaged files. A successful build automatically runs
+`scripts/package.py`. Its outputs are:
 
 - `dist/EarlyRecovery-0.1.14.zip`
 - `dist/EarlyRecovery-0.1.14.zip.sha256`
 - `dist/EarlyRecovery-0.1.14.ckan`
 - `dist/EarlyRecovery.version`
 
-CKAN устанавливает только каталог `GameData/EarlyRecovery` из ZIP. В него входят
-собственные DLL, ресурсы, файл версии, README и лицензия MIT. Библиотеки игры
-и сторонних модов, рабочие настройки, сохранения и резервные копии исключены.
-`NetKAN/EarlyRecovery.netkan` подготовлен для GitHub Releases; наличие этого
-файла само по себе не добавляет мод в общий каталог CKAN. Ссылки метаданных
-рассчитаны на тег `v0.1.14` и станут доступны после публикации релиза.
+CKAN installs only `GameData/EarlyRecovery` from the ZIP. It contains this mod's DLLs,
+resources, version file, README and MIT license. Game and third-party mod
+libraries, working settings, saves and backups are excluded.
+`NetKAN/EarlyRecovery.netkan` is prepared for GitHub Releases; its presence alone
+does not add the mod to the public CKAN catalog. Metadata URLs use the
+`v0.1.14` release tag and are available once that release is published.
 
-После изменения `release.json` обновите исходные метаданные перед сборкой:
+After changing `release.json`, synchronize source metadata before building:
 
 ```sh
 python3 scripts/package.py --sync-metadata
@@ -137,31 +151,29 @@ python3 scripts/package.py --sync-metadata
 
 ## CI/CD
 
-`.github/workflows/ci.yml` запускается при push, pull request и вручную.
-Среда — GitHub-hosted Ubuntu 24.04, Python 3.12 и Mono/.NET Framework 4.8.
-Официальные Actions закреплены по проверенным SHA коммитов. Публичные API
-KSP, зависимости модов и схемы CKAN закреплены по SHA-256 в `ci.json`.
-Приватные DLL игры и персональный токен для сборки не требуются.
+`.github/workflows/ci.yml` runs on pushes, pull requests and manual workflow
+runs. It uses GitHub-hosted Ubuntu 24.04, Python 3.12 and Mono/.NET Framework
+4.8 references. Official Actions are pinned to verified commit SHAs. Public KSP
+API archives, mod dependencies and CKAN schemas are pinned by SHA-256 in `ci.json`.
+No private game DLLs or personal access token are required for the build.
 
-Для локального повторения установите Mono (`mcs`, `mono`, `monodis`) и выполните:
+To run the same pipeline locally, install Mono (`mcs`, `mono`, `monodis`) and run:
 
 ```sh
 python3 -m pip install -r requirements-ci.txt
 python3 scripts/ci.py check
 ```
 
-Пайплайн заново создаёт `dist/`, запускает доступные без настоящей игры
-проверки, валидирует метаданные и состав ZIP, записывает `dist/ci-report.json`.
-В отчёте отдельно перечислены интеграционные проверки, требующие настоящих
-KSP/Unity. Артефакт Actions содержит ZIP, SHA-256, `.ckan`, `.version` и отчёт.
+The pipeline recreates `dist/`, runs checks that do not require a live game,
+validates metadata and ZIP contents, and writes `dist/ci-report.json`. The report
+separately lists integration checks that require real KSP/Unity. The Actions
+artifact contains the ZIP, SHA-256 file, `.ckan`, `.version` and report.
 
-Проверке взаимодействий HTML-макета дополнительно нужен Node.js 24.
-
-Для выпуска обновите версию в `release.json` и атрибутах сборки, выполните
-`python3 scripts/package.py --sync-metadata`, сохраните изменения коммитом
-и отправьте соответствующий тег `vX.Y.Z`. Тег должен точно совпадать с версией
-в манифесте. Публикация разрешена только после успешной сборки по push тега
-в соответствующий репозиторий `belpyro`; PR, форки и ручная проверка не публикуют
-релиз. Сначала создаётся draft, затем проверяются хеши всех загруженных файлов,
-и только после этого релиз становится публичным. Повторный запуск может
-восстановить draft, но не заменяет файлы существующего публичного релиза.
+To release, update `release.json` and assembly versions, synchronize metadata
+with `python3 scripts/package.py --sync-metadata`, commit the changes and push
+a matching `vX.Y.Z` tag. The tag must exactly match the manifest version.
+Publication requires a successful build triggered by a tag push to this mod's
+`belpyro` repository; PRs, forks and manual checks do not publish releases.
+A draft is created first, all uploaded file hashes are checked, and only then
+is the release made public. Retries may repair a draft but never replace files
+in an existing public release.
